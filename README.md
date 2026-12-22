@@ -32,11 +32,18 @@ This was/is developed with Claude.
 
 ## What you need
 
-- A soldering iron **with Bluetooth**, running IronOS 2.21 or newer. Many irons that run IronOS have no
-  Bluetooth, so check the BLE column in the
-  [IronOS device list](https://github.com/Ralim/IronOS#readme) first
+- A supported soldering iron (see below) running IronOS 2.21 or newer
 - Bluetooth turned on in the iron's Advanced menu: **+** for full control, or **R** for read-only
 - A phone with Android 8.0 or newer
+
+### Supported irons
+
+As of December 2026, the **Pinecil V2** is the only iron with Bluetooth support in IronOS, so it's the only
+one that works with Grid Iron. The original Pinecil and the other irons that run IronOS don't have it.
+
+The app isn't tied to that model. It looks for the IronOS Bluetooth service, not a product name, so future
+irons should be found too if IronOS supports them in the same way. The BLE column in the
+[IronOS device list](https://github.com/Ralim/IronOS#readme) shows what's supported now.
 
 ## Getting the app
 
