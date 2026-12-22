@@ -31,7 +31,7 @@ SETTINGS
 
 WHAT YOU NEED
 • A soldering iron with Bluetooth, running IronOS 2.21 or newer, with Bluetooth turned on in its Advanced menu
-• Many irons that run IronOS have no Bluetooth. Please check yours before you install.
+• Currently works with the Pinecil V2, the only iron IronOS supports over Bluetooth. Other irons that run IronOS will not connect.
 • Android 8.0 or newer
 No iron nearby? Try the built-in demo.
 
