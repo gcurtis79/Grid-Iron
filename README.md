@@ -21,7 +21,9 @@ This was/is developed with Claude.
 
 - **Live readings:** tip temperature, power, input voltage, power source, handle temperature and tip
   resistance, with a two-minute graph
-- **Temperature control:** step buttons, three presets you can change, or type an exact number
+- **Temperature control:** step buttons, type an exact number, or use three presets
+- **Named presets:** tap to select, hold to store the current target, or hold longer to store it and give it
+  a label such as "Lead-free". The phone buzzes once when it's stored and twice when it's time to let go
 - **Heat off and on:** tap the gauge to cut the heat, and tap again to bring it back
 - **Iron settings:** boost, sleep, power and display settings, without using the iron's menus
 - **°C or °F** in the app, whichever unit the iron uses

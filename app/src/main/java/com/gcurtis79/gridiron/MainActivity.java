@@ -24,11 +24,16 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelUuid;
 import android.provider.Settings;
+import android.text.InputFilter;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -43,6 +48,8 @@ import java.util.Map;
 @SuppressLint({"MissingPermission", "SetTextI18n"}) // ready() checks permissions first.
 public class MainActivity extends Activity implements Link.Listener {
     private static final int ASK_PERMISSION = 1, ASK_BLUETOOTH = 2;
+    private static final int STORE_HOLD_MS = 600, NAME_HOLD_MS = 1600, NAME_LENGTH = 12;
+    private static final String PRESET_HELP = "Hold to store the target. Hold longer to name it.";
     private static final int SCAN_MS = 20000, SEND_DELAY_MS = 400;
 
     private static final String SAFETY =
@@ -71,6 +78,7 @@ public class MainActivity extends Activity implements Link.Listener {
     private final Map<String, BluetoothDevice> found = new HashMap<>();
     private final TextView[] stats = new TextView[6];
     private final TextView[] presets = new TextView[3];
+    private TextView presetHint;
 
     private SharedPreferences prefs;
     private Link link;
@@ -241,17 +249,16 @@ public class MainActivity extends Activity implements Link.Listener {
         for (int i = 0; i < 3; i++) {
             int n = i;
             presets[i] = Neon.button(this, "", Neon.ORANGE, v -> setTarget(preset(n)));
-            presets[i].setOnLongClickListener(v -> {
-                prefs.edit().putInt(presetKey(n), shownTarget()).apply();
-                refresh();
-                toast("Preset saved");
-                return true;
-            });
-            row.addView(presets[i], share());
+            presets[i].setOnTouchListener(new PresetHold(n));
+            presets[i].setAccessibilityDelegate(presetActions(n));
+            presets[i].setPadding(dp(4), dp(6), dp(4), dp(6));
+            LinearLayout.LayoutParams cell = share();
+            cell.height = -1; // Keep all three level when only some have names.
+            row.addView(presets[i], cell);
         }
         controlPage.addView(row, wide(dp(6)));
-        TextView hint = Neon.text(this, "Hold a preset to store the current target", 12, Neon.DIM);
-        controlPage.addView(hint, new LinearLayout.LayoutParams(-2, -2));
+        presetHint = Neon.text(this, PRESET_HELP, 12, Neon.DIM);
+        controlPage.addView(presetHint, new LinearLayout.LayoutParams(-2, -2));
 
         String[] names = {"Power", "Input", "Source", "Handle", "Tip", "Still for"};
         LinearLayout line = null;
@@ -380,6 +387,153 @@ public class MainActivity extends Activity implements Link.Listener {
     private int preset(int n) {
         int[] c = {300, 330, 360}, f = {570, 630, 680};
         return prefs.getInt(presetKey(n), (shownF() ? f : c)[n]);
+    }
+
+    private String presetName(int n) { return prefs.getString("presetName" + n, ""); }
+
+    /** Stores the target in a preset, in both units so its name always matches its temperature. */
+    private boolean storePreset(int n) {
+        if (link == null || !values.containsKey(Iron.SET_TEMP)) return false;
+        int t = shownTarget();
+        boolean f = shownF();
+        prefs.edit().putInt("preset" + n + (f ? "f" : "c"), t)
+                .putInt("preset" + n + (f ? "c" : "f"), Iron.convert(t, f, !f)).apply();
+        refresh();
+        return true;
+    }
+
+    private void namePreset(int n) {
+        if (isFinishing()) return;
+        EditText input = new EditText(this);
+        input.setSingleLine();
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        input.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        input.setFilters(new InputFilter[] {new InputFilter.LengthFilter(NAME_LENGTH)});
+        input.setHint("Up to " + NAME_LENGTH + " characters");
+        input.setText(presetName(n));
+        input.selectAll();
+        FrameLayout box = new FrameLayout(this);
+        box.setPadding(dp(20), dp(8), dp(20), 0);
+        box.addView(input);
+        Runnable save = () -> {
+            prefs.edit().putString("presetName" + n, input.getText().toString().trim()).apply();
+            refresh();
+        };
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Button label")
+                .setMessage(preset(n) + "° is stored. Leave this empty for no label.")
+                .setView(box)
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Save", (d, w) -> save.run()).create();
+        input.setOnEditorActionListener((v, action, event) -> {
+            // Only the keyboard's Done key or a real Enter key saves.
+            boolean enter = event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER;
+            if (action != EditorInfo.IME_ACTION_DONE && !enter) return false;
+            if (dialog.isShowing()) {
+                save.run();
+                dialog.dismiss();
+            }
+            return true;
+        });
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        dialog.show();
+        input.requestFocus();
+    }
+
+    private final Runnable resetHint = () -> {
+        presetHint.setText(PRESET_HELP);
+        presetHint.setTextColor(Neon.DIM);
+    };
+
+    private void hint(String text) {
+        presetHint.setText(text);
+        presetHint.setTextColor(Neon.ORANGE);
+        handler.removeCallbacks(resetHint);
+        handler.postDelayed(resetHint, 3000);
+    }
+
+    /**
+     * Tap to select, hold to store the target, hold longer to store and name it. One buzz means the
+     * target is stored, and two mean it is time to let go. The label box opens on release.
+     */
+    private final class PresetHold implements View.OnTouchListener {
+        private int n; // Not final, because the timers below refer to it.
+        private boolean stored, naming;
+        private View view;
+
+        private final Runnable store = () -> {
+            stored = storePreset(n);
+            if (!stored) return;
+            view.getParent().requestDisallowInterceptTouchEvent(true); // A drifting finger must not scroll now.
+            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            hint("Stored " + preset(n) + "°. Let go, or keep holding to name it.");
+        };
+        private final Runnable name = () -> {
+            if (!stored) return;
+            naming = true;
+            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            handler.postDelayed(() -> view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS), 130);
+            hint("Let go to name it.");
+        };
+
+        PresetHold(int n) { this.n = n; }
+
+        @Override public boolean onTouch(View v, MotionEvent e) {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    view = v;
+                    stored = naming = false;
+                    v.setPressed(true);
+                    handler.postDelayed(store, STORE_HOLD_MS);
+                    handler.postDelayed(name, NAME_HOLD_MS);
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    boolean inside = e.getX() >= 0 && e.getY() >= 0 && e.getX() < v.getWidth() && e.getY() < v.getHeight();
+                    if (!inside && !stored) stop(v); // Sliding off before anything happened cancels.
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    boolean tap = v.isPressed() && !stored;
+                    stop(v);
+                    if (naming) namePreset(n);
+                    else if (tap) v.performClick();
+                    return true;
+                case MotionEvent.ACTION_CANCEL:
+                    stop(v);
+                    return true;
+                default:
+                    return true;
+            }
+        }
+
+        private void stop(View v) {
+            v.setPressed(false);
+            handler.removeCallbacks(store);
+            handler.removeCallbacks(name);
+        }
+    }
+
+    /** Screen readers cannot time a hold, so they get storing and naming as separate actions. */
+    private View.AccessibilityDelegate presetActions(int n) {
+        return new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View v, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(v, info);
+                info.setClassName("android.widget.Button");
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                        AccessibilityNodeInfo.ACTION_LONG_CLICK, "Store the current target"));
+                info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                        R.id.name_preset, "Store the current target and name it"));
+            }
+
+            @Override public boolean performAccessibilityAction(View v, int action, Bundle args) {
+                if (action != AccessibilityNodeInfo.ACTION_LONG_CLICK && action != R.id.name_preset) {
+                    return super.performAccessibilityAction(v, action, args);
+                }
+                if (!storePreset(n)) return false;
+                if (action == R.id.name_preset) namePreset(n);
+                else toast("Stored " + preset(n) + "°");
+                return true;
+            }
+        };
     }
 
     private void bump(int by) {
@@ -555,7 +709,7 @@ public class MainActivity extends Activity implements Link.Listener {
         setLabel.setTextColor(off() ? Neon.DIM : Neon.WHITE);
         setLabel.setContentDescription("Target " + set + " degrees. Tap to type a number");
         for (int i = 0; i < 3; i++) {
-            presets[i].setText(preset(i) + "°");
+            presets[i].setText(Neon.named(presetName(i), preset(i) + "°"));
             Neon.recolor(presets[i], rawTarget(preset(i)) == target() ? Neon.ORANGE : Neon.DIM);
         }
         for (Runnable r : rows.values()) r.run();

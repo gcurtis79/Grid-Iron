@@ -43,6 +43,20 @@ adb shell input tap 954 1048; sleep 2; shot 4c-off-raised
 adb shell input tap 540 650; sleep 12; shot 4d-on-again
 adb shell input tap 770 208; sleep 3; shot 4e-fahrenheit
 adb shell input tap 954 1048; sleep 8; shot 4f-fahrenheit-up
+# Presets: a short hold stores, a long hold stores and names, a tap selects.
+adb shell input tap 770 208; sleep 1
+adb shell input swipe 204 1200 204 1200 1000; sleep 1; shot 9a-preset-stored
+adb shell input tap 954 1048; sleep 1
+adb shell input swipe 540 1200 540 1200 2300; sleep 2; shot 9b-preset-label
+adb shell input text Leadfree; sleep 5; shot 9b2-typed-fast
+adb shell input keyevent ENTER; sleep 4; shot 9c-preset-named
+adb shell input swipe 876 1200 876 1200 2300; sleep 3
+for c in S M D space w o r k; do
+  if [ $c = space ]; then adb shell input keyevent SPACE; else adb shell input text $c; fi; sleep 1
+done
+sleep 2; shot 9e-typed-slowly
+adb shell input keyevent ENTER; sleep 4; shot 9f-second-named
+adb shell input tap 204 1200; sleep 3; shot 9d-preset-tapped
 adb shell am force-stop $A
 adb shell am start -W -n $A/.MainActivity --ez demo true --ez settings true; sleep 4; shot 5-settings
 tap "Raise Boost temperature"; sleep 1; shot 6-changed

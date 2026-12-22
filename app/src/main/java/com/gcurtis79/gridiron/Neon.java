@@ -11,6 +11,9 @@ import android.graphics.PixelFormat;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.RelativeSizeSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.TextView;
@@ -57,6 +60,14 @@ final class Neon {
         t.setTextColor(color);
         t.setTypeface(MEDIUM);
         return t;
+    }
+
+    /** A button face with a small name above its main text. */
+    static CharSequence named(String name, String main) {
+        if (name.isEmpty()) return main;
+        SpannableString s = new SpannableString(name + "\n" + main);
+        s.setSpan(new RelativeSizeSpan(.75f), 0, name.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return s;
     }
 
     static TextView heading(Context c, String s) {

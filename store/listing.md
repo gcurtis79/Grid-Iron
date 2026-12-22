@@ -20,7 +20,8 @@ MONITOR
 • Power, input voltage, power source, handle temperature and tip resistance
 
 CONTROL
-• Set the target with buttons, three presets or an exact number
+• Set the target with buttons, an exact number or three presets
+• Hold a preset to store your temperature, or hold longer to name it too
 • Tap the gauge to cut the heat, and tap again to bring it back
 • Show temperatures in °C or °F
 
