@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+// GitHub sets this for each build, so every APK gets a higher version.
+def buildNumber = 100 + (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'com.gcurtis79.gridiron'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.gcurtis79.gridiron'
+        minSdk 26
+        targetSdk 36
+        versionCode buildNumber
+        versionName "0.7.${buildNumber}"
+    }
+    signingConfigs {
+        // Optional local key for test builds. Without it, Android's own debug key is used.
+        if (file('personal.keystore').exists()) {
+            debug {
+                storeFile file('personal.keystore')
+                storePassword 'android'
+                keyAlias 'personal'
+                keyPassword 'android'
+            }
+        }
+        // The release key. It exists only as GitHub secrets, never in this repo.
+        if (System.getenv('STORE_KEY_FILE')) {
+            store {
+                storeFile file(System.getenv('STORE_KEY_FILE'))
+                storePassword System.getenv('STORE_KEY_PASSWORD')
+                keyAlias 'upload'
+                keyPassword System.getenv('STORE_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.findByName('store')
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
