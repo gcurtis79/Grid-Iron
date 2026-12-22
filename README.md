@@ -7,6 +7,8 @@ A free, open source Android app that monitors and controls a **Pinecil V2** sold
 
 No account, no ads, no tracking and no internet access.
 
+This was/is developed with Claude.
+
 ## Screenshots
 
 | Control | Heat off | Settings | Connect |
