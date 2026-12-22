@@ -48,21 +48,18 @@ irons should be found too if IronOS supports them in the same way. The BLE colum
 ## Getting the app
 
 Download the `.apk` file from the [latest release](../../releases/latest) on your phone and open it.
-Android may ask you to allow installs from your browser. The `.aab` file is only for Google Play.
+Android may ask you to allow installs from your browser. You can ignore the `.aab` file, which is for app stores.
 
-Grid Iron isn't on Google Play yet.
+Grid Iron is available only here on GitHub. It isn't on Google Play.
 
 ## Testers wanted
 
-Have a Pinecil V2 and an Android phone? I'd love your help.
+Have a Pinecil V2 and an Android phone? I'd love your help. Install the app from the
+[latest release](../../releases/latest), use it when you solder, and tell me how it goes, good or bad.
 
-- **Try it today:** install the app from the [latest release](../../releases/latest) and tell me how it goes.
-- **Join the Google Play test:** before the app can go on Google Play, at least 12 people need to stay in a
-  test for 14 days in a row. It hasn't opened yet, but you can sign up now. You'll need a Google account.
-
-To volunteer, [open an issue](../../issues/new?title=I%20want%20to%20test&body=Phone%20model%3A%0AAndroid%20version%3A%0AIron%20and%20firmware%20version%3A%0AInterested%20in%20the%20Google%20Play%20test%20(yes%2Fno)%3A)
-or email [gcurtis79@gmail.com](mailto:gcurtis79@gmail.com?subject=Grid%20Iron%20tester) with your phone model,
-Android version and firmware version. Issues are public, so please don't put your email address in one.
+To send feedback, [open an issue](../../issues/new?title=Tester%20feedback&body=Phone%20model%3A%0AAndroid%20version%3A%0AIron%20and%20firmware%20version%3A%0A%0AHow%20it%20went%3A)
+or email [gcurtis79@gmail.com](mailto:gcurtis79@gmail.com?subject=Grid%20Iron%20feedback). Please include your
+phone model, Android version and firmware version.
 
 ## Good to know
 

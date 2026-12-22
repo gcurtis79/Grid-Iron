@@ -1,6 +1,5 @@
 # Roadmap
 
-## Before the Google Play release
-- [ ] Confirm the permanent app ID
+- [ ] Register the app for Android developer verification
 - [ ] Try the app on an Android 16 phone
-- [ ] Closed test for Google Play (see [store/checklist.md](store/checklist.md))
+- [ ] Test on more phones and firmware versions
