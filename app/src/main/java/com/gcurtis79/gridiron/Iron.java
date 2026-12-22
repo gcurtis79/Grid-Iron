@@ -6,7 +6,7 @@ import java.nio.ByteOrder;
 import java.util.Locale;
 import java.util.UUID;
 
-/** The IronOS Bluetooth protocol for the Pinecil V2. Has no Android code, so it is unit tested. */
+/** The IronOS Bluetooth protocol. Has no Android code, so it is unit tested. */
 final class Iron {
     static final UUID SVC_BULK = UUID.fromString("9eae1000-9d0d-48c5-aa55-33e27f9bc533");
     static final UUID SVC_SETTINGS = UUID.fromString("f6d80000-5a10-4eba-aa55-33e27f9bc533");
@@ -24,6 +24,12 @@ final class Iron {
     static int settingIndex(UUID uuid) {
         int index = (int) (uuid.getMostSignificantBits() >>> 32) & 0xFFFF;
         return setting(index).equals(uuid) ? index : -1;
+    }
+
+    /** The hardware name an iron reports, without the serial number that IronOS adds to it. */
+    static String hardware(String bluetoothName) {
+        String s = bluetoothName == null ? "" : bluetoothName.trim().replaceFirst("[-_ ][0-9A-Fa-f]{6,12}$", "");
+        return s.isEmpty() ? "IronOS iron" : s;
     }
 
     static byte[] encode(int value) {

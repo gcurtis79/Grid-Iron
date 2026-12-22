@@ -19,7 +19,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 
 /**
- * Talks to a real Pinecil. Android allows one Bluetooth request at a time, so requests are queued.
+ * Talks to a real iron. Android allows one Bluetooth request at a time, so requests are queued.
  * IronOS has no notifications, so live data is polled.
  */
 @SuppressLint("MissingPermission") // MainActivity checks permissions before creating this.
@@ -151,7 +151,7 @@ final class BleLink implements Link {
         live = bulk == null ? null : bulk.getCharacteristic(Iron.BULK_LIVE);
         if (status != BluetoothGatt.GATT_SUCCESS || live == null || set == null) {
             attempts = status == BluetoothGatt.GATT_SUCCESS ? MAX_ATTEMPTS : attempts;
-            lost("This device does not look like a Pinecil V2 running IronOS");
+            lost("This device does not look like an iron running IronOS");
             return;
         }
         handler.removeCallbacks(timeout);
@@ -212,7 +212,7 @@ final class BleLink implements Link {
                 if (!ready) {
                     ready = true;
                     attempts = 0;
-                    listener.onReady(firmware);
+                    listener.onReady(Iron.hardware(device.getName()), firmware);
                 }
                 if (!writeQueued(Iron.SET_TEMP)) listener.onSetting(Iron.SET_TEMP, l.setpoint);
                 listener.onLive(l);

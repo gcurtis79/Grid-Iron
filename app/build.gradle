@@ -14,7 +14,7 @@ android {
         minSdk 26
         targetSdk 36
         versionCode buildNumber
-        versionName "0.8.${buildNumber}"
+        versionName "0.9.${buildNumber}"
     }
     signingConfigs {
         // Optional local key for test builds. Without it, Android's own debug key is used.

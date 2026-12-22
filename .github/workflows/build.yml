@@ -81,4 +81,4 @@ jobs:
           gh release create "build-${GITHUB_RUN_NUMBER}" dist/* \
             --target "$GITHUB_SHA" \
             --title "Grid Iron build ${GITHUB_RUN_NUMBER}" \
-            --notes "For the Pinecil V2 running IronOS. Download the .apk file to install it."
+            --notes "For Bluetooth soldering irons running IronOS. Download the .apk file to install it."

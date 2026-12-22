@@ -18,6 +18,13 @@ public class IronTest {
         assertEquals(-1, Iron.settingIndex(Iron.BULK_LIVE));
     }
 
+    @Test public void hardwareNameDropsTheSerial() {
+        assertEquals("Acme", Iron.hardware("Acme-1A2B3C4"));
+        assertEquals("Acme X2", Iron.hardware("Acme X2"));
+        assertEquals("IronOS iron", Iron.hardware(null));
+        assertEquals("IronOS iron", Iron.hardware(" "));
+    }
+
     @Test public void encodesLittleEndian() {
         assertArrayEquals(new byte[] {0x40, 0x01}, Iron.encode(320));
         assertEquals(850, Iron.decode(Iron.encode(850)));

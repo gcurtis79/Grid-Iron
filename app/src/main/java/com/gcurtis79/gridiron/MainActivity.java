@@ -26,6 +26,7 @@ import android.os.ParcelUuid;
 import android.provider.Settings;
 import android.text.InputFilter;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
@@ -61,7 +62,7 @@ public class MainActivity extends Activity implements Link.Listener {
             + "• Before you raise the temperature or turn the heat on, check that the iron is in its stand "
             + "or in your hand.";
     private static final String ABOUT =
-            "Controls a Pinecil V2 running IronOS over Bluetooth.\n\n"
+            "Controls Bluetooth soldering irons that run IronOS.\n\n"
             + "This is an independent community app. It does not belong to, and is not run or endorsed by, "
             + "the makers of the iron or its firmware.\n\n"
             + "Thanks to Ralim and the IronOS contributors for the firmware and its open documentation.\n\n"
@@ -78,7 +79,7 @@ public class MainActivity extends Activity implements Link.Listener {
     private final Map<String, BluetoothDevice> found = new HashMap<>();
     private final TextView[] stats = new TextView[6];
     private final TextView[] presets = new TextView[3];
-    private TextView presetHint;
+    private TextView presetHint, firmwareLabel;
 
     private SharedPreferences prefs;
     private Link link;
@@ -155,7 +156,7 @@ public class MainActivity extends Activity implements Link.Listener {
         name.setLetterSpacing(.18f);
         name.setShadowLayer(dp(14), 0, 0, Neon.CYAN);
         connectPage.addView(name);
-        connectPage.addView(Neon.text(this, "Pinecil V2 control", 16, Neon.DIM), wide(dp(4)));
+        connectPage.addView(Neon.text(this, "For Bluetooth irons running IronOS", 16, Neon.DIM), wide(dp(4)));
         status = Neon.text(this, "", 16, Neon.WHITE);
         connectPage.addView(status, wide(dp(40)));
         scanButton = Neon.button(this, "Find my iron", Neon.CYAN, v -> {
@@ -180,8 +181,16 @@ public class MainActivity extends Activity implements Link.Listener {
 
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        title = Neon.heading(this, "PINECIL");
-        top.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        // The hardware and firmware that the iron reports.
+        LinearLayout about = column();
+        title = Neon.heading(this, "");
+        firmwareLabel = Neon.text(this, "", 12, Neon.DIM);
+        for (TextView t : new TextView[] {title, firmwareLabel}) {
+            t.setSingleLine();
+            t.setEllipsize(TextUtils.TruncateAt.END);
+            about.addView(t);
+        }
+        top.addView(about, new LinearLayout.LayoutParams(0, -2, 1));
         unitButton = Neon.button(this, "°C", Neon.CYAN, v -> {
             prefs.edit().putBoolean("showF", !shownF()).apply();
             chosenRaw = -1;
@@ -742,8 +751,9 @@ public class MainActivity extends Activity implements Link.Listener {
         status.setText(text);
     }
 
-    @Override public void onReady(String firmware) {
-        title.setText(firmware.isEmpty() ? "PINECIL" : "PINECIL  " + firmware);
+    @Override public void onReady(String hardware, String firmware) {
+        title.setText(hardware.toUpperCase(Locale.ROOT));
+        firmwareLabel.setText(firmware.isEmpty() ? "Firmware unknown" : firmware);
         graph.clear();
         reached = false;
         saveButton.setVisibility(View.GONE);
@@ -896,7 +906,7 @@ public class MainActivity extends Activity implements Link.Listener {
     private final Runnable scanEnd = () -> {
         stopScan();
         if (found.isEmpty()) {
-            status.setText("No iron found. Check that it is plugged in, that Bluetooth is on in its Advanced menu, "
+            status.setText("No iron found. Check that your iron has Bluetooth and is plugged in, that Bluetooth is on in its Advanced menu, "
                     + "and that no other app is connected to it.");
         }
     };
@@ -912,8 +922,7 @@ public class MainActivity extends Activity implements Link.Listener {
             if (scanner == null || r.getScanRecord() == null) return;
             List<ParcelUuid> ids = r.getScanRecord().getServiceUuids();
             String name = r.getScanRecord().getDeviceName();
-            boolean iron = ids != null && ids.contains(new ParcelUuid(Iron.SVC_BULK))
-                    || name != null && name.startsWith("Pinecil");
+            boolean iron = ids != null && ids.contains(new ParcelUuid(Iron.SVC_BULK));
             BluetoothDevice d = r.getDevice();
             if (!iron || found.put(d.getAddress(), d) != null) return;
             status.setText("Tap your iron to connect.");

@@ -1,8 +1,8 @@
 # Google Play listing
 
-**App name** (30 max): Grid Iron for Pinecil
+**App name** (30 max): Grid Iron for IronOS
 
-**Short description** (80 max): Monitor and control your Pinecil V2 soldering iron over Bluetooth.
+**Short description** (80 max): Monitor and control your IronOS soldering iron over Bluetooth.
 
 **Developer:** Gerg Apps. **Contact email:** gcurtis79@gmail.com
 
@@ -12,7 +12,7 @@
 
 **Full description**
 
-Grid Iron turns your phone into a neon control panel for the Pinecil V2 soldering iron.
+Grid Iron turns your phone into a neon control panel for Bluetooth soldering irons running IronOS.
 
 MONITOR
 • Live tip temperature against your target
@@ -30,7 +30,8 @@ SETTINGS
 • Save them to the iron when you are happy with them
 
 WHAT YOU NEED
-• A Pinecil V2 running IronOS 2.21 or newer, with Bluetooth turned on in its Advanced menu
+• A soldering iron with Bluetooth, running IronOS 2.21 or newer, with Bluetooth turned on in its Advanced menu
+• Many irons that run IronOS have no Bluetooth. Please check yours before you install.
 • Android 8.0 or newer
 No iron nearby? Try the built-in demo.
 
@@ -51,4 +52,4 @@ Grid Iron is an independent community app. It does not belong to, and is not run
 
 # Notes for Google's reviewers
 
-The app needs a Pinecil V2 soldering iron. Without one, tap "Try the demo" on the first screen to use every feature with a simulated iron. No sign-in is needed.
+The app needs a Bluetooth soldering iron running IronOS. Without one, tap "Try the demo" on the first screen to use every feature with a simulated iron. No sign-in is needed.

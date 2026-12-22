@@ -47,7 +47,12 @@ adb shell input tap 954 1048; sleep 8; shot 4f-fahrenheit-up
 adb shell input tap 770 208; sleep 1
 adb shell input swipe 204 1200 204 1200 1000; sleep 1; shot 9a-preset-stored
 adb shell input tap 954 1048; sleep 1
-adb shell input swipe 540 1200 540 1200 2300; sleep 2; shot 9b-preset-label
+adb shell input swipe 540 1200 540 1200 2300
+# Letters typed while the keyboard is still opening get lost, so wait for it.
+for i in $(seq 1 20); do
+  adb shell dumpsys input_method | grep -q 'mInputShown=true' && break; sleep 1
+done
+sleep 5; shot 9b-preset-label
 adb shell input text Leadfree; sleep 5; shot 9b2-typed-fast
 adb shell input keyevent ENTER; sleep 4; shot 9c-preset-named
 adb shell input swipe 876 1200 876 1200 2300; sleep 3

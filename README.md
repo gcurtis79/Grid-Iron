@@ -2,8 +2,8 @@
 
 ![Grid Iron: soldering iron control over Bluetooth](docs/banner.png)
 
-A free, open source Android app that monitors and controls a **Pinecil V2** soldering iron running
-[IronOS](https://github.com/Ralim/IronOS) over Bluetooth, with a Neon Grid look.
+A free, open source Android app that monitors and controls **Bluetooth soldering irons running
+[IronOS](https://github.com/Ralim/IronOS)**, with a Neon Grid look.
 
 No account, no ads, no tracking and no internet access. See the [privacy policy](PRIVACY.md).
 
@@ -27,11 +27,14 @@ This was/is developed with Claude.
 - **Heat off and on:** tap the gauge to cut the heat, and tap again to bring it back
 - **Iron settings:** boost, sleep, power and display settings, without using the iron's menus
 - **°C or °F** in the app, whichever unit the iron uses
+- **Hardware and firmware** shown as your iron reports them
 - **Demo mode** for trying it without an iron
 
 ## What you need
 
-- A Pinecil V2 running IronOS 2.21 or newer
+- A soldering iron **with Bluetooth**, running IronOS 2.21 or newer. Many irons that run IronOS have no
+  Bluetooth, so check the BLE column in the
+  [IronOS device list](https://github.com/Ralim/IronOS#readme) first
 - Bluetooth turned on in the iron's Advanced menu: **+** for full control, or **R** for read-only
 - A phone with Android 8.0 or newer
 
@@ -85,8 +88,8 @@ tests and walks through the demo on an emulated phone.
 
 ## Contributing
 
-Bug reports and pull requests are welcome. For a problem with an iron, please include your IronOS version,
-Android version and phone model. See the [roadmap](ROADMAP.md) for what's planned.
+Bug reports and pull requests are welcome. For a problem with an iron, please include the hardware and firmware
+shown in the top corner of the app, your Android version and your phone model. See the [roadmap](ROADMAP.md) for what's planned.
 
 ## Credits
 

@@ -25,7 +25,7 @@ final class DemoLink implements Link {
             for (Map.Entry<Integer, Integer> e : new HashMap<>(values).entrySet()) {
                 listener.onSetting(e.getKey(), e.getValue());
             }
-            listener.onReady("DEMO");
+            listener.onReady("Demo iron", "Simulated");
             tick();
         });
     }

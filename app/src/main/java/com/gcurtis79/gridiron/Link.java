@@ -5,7 +5,7 @@ package com.gcurtis79.gridiron;
 interface Link {
     interface Listener {
         void onStatus(String text);
-        void onReady(String firmware);
+        void onReady(String hardware, String firmware);
         void onLive(Iron.Live live);
         void onSetting(int index, int value);
         void onWriteFailed(int index);
