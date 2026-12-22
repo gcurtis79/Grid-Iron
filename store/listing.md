@@ -4,6 +4,10 @@
 
 **Short description** (80 max): Monitor and control your Pinecil V2 soldering iron over Bluetooth.
 
+**Developer:** Gerg Apps. **Contact email:** gcurtis79@gmail.com
+
+**Privacy policy:** https://github.com/gcurtis79/Grid-Iron/blob/main/PRIVACY.md
+
 **Category:** Tools. **Price:** Free. **Ads:** No. **In-app purchases:** No.
 
 **Full description**

@@ -5,7 +5,7 @@
 A free, open source Android app that monitors and controls a **Pinecil V2** soldering iron running
 [IronOS](https://github.com/Ralim/IronOS) over Bluetooth, with a Neon Grid look.
 
-No account, no ads, no tracking and no internet access.
+No account, no ads, no tracking and no internet access. See the [privacy policy](PRIVACY.md).
 
 This was/is developed with Claude.
 
