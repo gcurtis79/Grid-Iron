@@ -35,8 +35,10 @@ This was/is developed with Claude.
 
 ## Getting the app
 
-Signed builds will appear on the [Releases](../../releases) page. Until the first one is there, you can
-build the app yourself. It isn't on Google Play yet.
+Download the `.apk` file from the [latest release](../../releases/latest) on your phone and open it.
+Android may ask you to allow installs from your browser. The `.aab` file is only for Google Play.
+
+Grid Iron isn't on Google Play yet.
 
 ## Good to know
 

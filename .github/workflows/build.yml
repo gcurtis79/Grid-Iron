@@ -66,8 +66,15 @@ jobs:
           name: screens
           path: screens
           if-no-files-found: warn
+      - name: Keep the signed files for testing
+        if: env.signed == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Grid-Iron-signed
+          path: dist
       - name: Publish release
-        if: env.signed == 'yes' && github.event_name != 'pull_request'
+        # Only when someone starts this workflow by hand: Actions > Build APK > Run workflow.
+        if: env.signed == 'yes' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
